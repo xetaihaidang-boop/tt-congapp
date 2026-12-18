@@ -35,7 +35,7 @@ body.locked #app{display:none}body:not(.locked) #gate{display:none}
 <div id="gate"><form id="gForm">
   <div class="lg"><span>T<i>&amp;</i>T</span></div>
   <h1>Cổng ứng dụng T&amp;T</h1>
-  <p>Đăng nhập bằng tài khoản công ty để xem các ứng dụng.</p>
+  <p>Chỉ tài khoản quản trị được phép đăng nhập.</p>
   <label>Email<input id="gEmail" type="email" autocomplete="username" required></label>
   <label>Mật khẩu<input id="gPass" type="password" autocomplete="current-password" required></label>
   <div id="gErr"></div>
@@ -200,7 +200,11 @@ function render(){chips();ui();draw()}
 async function fetchApps(){const {data,error}=await sb.from('cong_apps').select('id,name,url,descr,grp,icon,sort').order('sort').order('created_at');if(error)throw error;return data}
 async function checkAdmin(){const {data:{session}}=await sb.auth.getSession();if(!session){admin=false;return}const {data,error}=await sb.rpc('cong_is_admin');admin=!error&&data===true}
 async function enter(){
-  try{apps=await fetchApps();await checkAdmin();document.body.classList.remove('locked');render()}
+  try{
+    await checkAdmin();
+    if(!admin){await sb.auth.signOut();apps=[];document.body.classList.add('locked');$('gErr').textContent='Tài khoản này không được phép vào Cổng ứng dụng.';return}
+    apps=await fetchApps();document.body.classList.remove('locked');render();
+  }
   catch(e){document.body.classList.add('locked');$('gErr').textContent='Không tải được danh sách app: '+(e.message||'lỗi kết nối')}
 }
 async function boot(){
