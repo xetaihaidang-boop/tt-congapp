@@ -49,3 +49,26 @@ insert into public.cong_apps(name,url,descr,grp,icon,sort) values
 ('Báo giá nhanh','https://claude.ai/artifact/9M1ggsRCoLZS6rs25tRfNL','Tra cứu báo giá','cl','quote',13),
 ('Tách tuyến','https://claude.ai/artifact/X39QMuywdvyLmB5Kew7JTr','Tách điểm đi/đến','cl','route',14),
 ('Đường cấm (thử)','https://claude.ai/artifact/HFhJ7uGa6ioBXZJ2bVPLz5','Bản thử trên Claude','cl','map',15);
+
+-- Kho tài khoản (kho/): chỉ lưu dữ liệu đã mã hóa trên trình duyệt
+create table public.kho_meta(
+  owner uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  salt text not null, iter int not null, chk_iv text not null, chk_ct text not null,
+  created_at timestamptz not null default now()
+);
+create table public.kho_items(
+  id uuid primary key default gen_random_uuid(),
+  owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  iv text not null check (char_length(iv) < 100),
+  ct text not null check (char_length(ct) < 20000),
+  updated_at timestamptz not null default now()
+);
+create index kho_items_owner_idx on public.kho_items(owner);
+alter table public.kho_meta enable row level security;
+alter table public.kho_items enable row level security;
+create policy "kho meta owner" on public.kho_meta for all to authenticated
+  using (owner = (select auth.uid()) and public.cong_is_admin()) with check (owner = (select auth.uid()) and public.cong_is_admin());
+create policy "kho items owner" on public.kho_items for all to authenticated
+  using (owner = (select auth.uid()) and public.cong_is_admin()) with check (owner = (select auth.uid()) and public.cong_is_admin());
+revoke all on public.kho_meta, public.kho_items from anon;
+grant select, insert, update, delete on public.kho_meta, public.kho_items to authenticated;

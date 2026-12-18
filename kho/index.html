@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho tài khoản T&amp;T</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#111a2b;--line:#1f2b40;--ink:#e6edf7;--mut:#8b9ab3;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{min-height:100vh;display:grid;place-items:center;padding:16px}
+#lock .card{width:min(420px,100%);padding:28px}
+#lock h1{margin:0 0 4px;font-size:26px;line-height:1.15}
+#lock p{color:var(--mut);margin:0 0 18px;font-size:14px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;min-height:44px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#16223a}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600}
+.btn.del{border-color:#5b1f24;color:#fca5a5}
+.wide{width:100%}
+.msg{font-size:13px;min-height:20px;margin-top:8px;color:var(--warn)}
+.shield{width:56px;height:56px;border-radius:14px;background:#0e2a3d;display:grid;place-items:center;margin-bottom:14px}
+</style>
+<section id="lock">
+  <div class="card">
+    <div class="shield"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>Kho tài khoản T&amp;T</h1>
+    <p id="lockHint">Đang kết nối…</p>
+    <form id="authForm" class="hide">
+      <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="username"></label>
+      <label class="fld"><span>Mật khẩu đăng nhập (giống Cổng ứng dụng)</span><input id="aPass" type="password" autocomplete="current-password"></label>
+      <button class="btn pri wide" id="aBtn">Đăng nhập</button>
+      <div class="msg" id="aMsg"></div>
+    </form>
+    <form id="lockForm" class="hide">
+      <label class="fld"><span>Mật khẩu chủ</span><input id="mp1" type="password" autocomplete="current-password"></label>
+      <label class="fld hide" id="mp2wrap"><span>Nhập lại mật khẩu chủ</span><input id="mp2" type="password" autocomplete="new-password"></label>
+      <button class="btn pri wide" id="lockBtn">Mở khóa</button>
+      <div class="msg" id="lockMsg"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+header.top h2{margin:0;font-size:28px;line-height:1.1}
+header.top small{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{color:var(--mut);font-size:13px}
+.stat.w b{color:var(--warn)}.stat.r b{color:var(--bad)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar input{flex:1 1 220px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:14px}
+.chip.on{background:#0e2a3d;border-color:var(--acc);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.grp{padding:14px 16px}
+.grp h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between}
+.grp h3 em{font-style:normal;color:var(--mut);font-weight:400;font-size:13px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.w{background:var(--warn)}.dot.r{background:var(--bad)}
+.info{flex:1;cursor:pointer}
+.info b{display:block;font-weight:500}
+.info span{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:#0b1424;display:grid;place-items:center;flex:none}
+.ic svg{width:18px;height:18px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.empty .btn{margin-top:12px}
+.sample{font-size:12px;color:var(--mut);margin:-6px 0 12px}
+</style>
+<main id="app" class="wrap hide">
+  <header class="top">
+    <div><h2>Kho tài khoản</h2><small id="sub">Đã mã hóa · chỉ anh mở được</small> <a href="../" style="color:var(--acc);font-size:13px;margin-left:8px">← Cổng ứng dụng</a></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="outBtn">Đăng xuất</button><button class="btn" id="lockNow">Khóa</button><button class="btn pri" id="addBtn">+ Thêm tài khoản</button></div>
+  </header>
+  <div class="stats">
+    <div class="card stat"><b id="sTotal">0</b><span>Tài khoản đang lưu</span></div>
+    <div class="card stat w"><b id="sExp">0</b><span>Sắp hết hạn / đã hết hạn</span></div>
+    <div class="card stat r"><b id="sWeak">0</b><span>Mật khẩu yếu</span></div>
+    <div class="card stat r"><b id="sDup">0</b><span>Mật khẩu dùng trùng</span></div>
+  </div>
+  <div class="bar"><input id="q" type="search" placeholder="Tìm theo tên, link, tài khoản, ghi chú…"></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="list"></div>
+</main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:#000a}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:18px}
+.db{padding:16px 18px;overflow:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.pw{display:flex;gap:6px}
+.pw input{flex:1}
+.meter{height:5px;border-radius:3px;background:var(--line);margin:-6px 0 12px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--bad)}
+.df{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
+.xbtn{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:transparent}
+.view dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px 12px;align-items:center}
+.view dt{color:var(--mut);font-size:13px}
+.view dd{margin:0;display:flex;gap:6px;align-items:center}
+.view dd code{flex:1;background:#0b1424;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
+.view dd a{color:var(--acc);overflow-wrap:anywhere}
+textarea.bk{width:100%;min-height:160px;background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+</style>
+<dialog id="edit">
+  <form id="editForm" method="dialog">
+    <div class="dh"><h3 id="editTitle">Thêm tài khoản</h3><button type="button" class="xbtn" data-close aria-label="Đóng">✕</button></div>
+    <div class="db">
+      <label class="fld"><span>Tên hệ thống</span><input id="fName" required placeholder="VD: VPS1-Appwrite"></label>
+      <div class="two">
+        <label class="fld"><span>Nhóm</span><input id="fGroup" list="groupList" placeholder="Máy chủ"></label>
+        <label class="fld"><span>Hết hạn (tên miền, SSL, gói…)</span><input id="fExp" type="date"></label>
+      </div>
+      <datalist id="groupList"></datalist>
+      <label class="fld"><span>Link đăng nhập</span><input id="fUrl" type="url" placeholder="https://…"></label>
+      <label class="fld"><span>Tài khoản / email</span><input id="fUser" autocomplete="off"></label>
+      <label class="fld"><span>Mật khẩu</span>
+        <div class="pw"><input id="fPass" type="password" autocomplete="new-password"><button type="button" class="btn" id="tgl">Hiện</button><button type="button" class="btn" id="gen">Tạo</button></div>
+      </label>
+      <div class="meter"><i id="meter"></i></div>
+      <label class="fld"><span>Ghi chú (IP, cổng, mã 2 lớp lưu ở đâu…)</span><textarea id="fNote" rows="3"></textarea></label>
+    </div>
+    <div class="df"><button type="button" class="btn del" id="delBtn">Xóa</button><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn" data-close>Hủy</button><button class="btn pri" id="saveBtn">Lưu</button></span></div>
+  </form>
+</dialog>
+
+<dialog id="view">
+  <div class="dh"><h3 id="vName"></h3><button type="button" class="xbtn" data-close aria-label="Đóng">✕</button></div>
+  <div class="db view"><dl id="vBody"></dl></div>
+  <div class="df"><span style="color:var(--mut);font-size:13px" id="vUpd"></span><button class="btn pri" id="vEdit">Sửa</button></div>
+</dialog>
+
+<dialog id="more">
+  <div class="dh"><h3>Sao lưu &amp; cài đặt</h3><button type="button" class="xbtn" data-close aria-label="Đóng">✕</button></div>
+  <div class="db">
+    <p style="margin-top:0;color:var(--mut);font-size:14px">Bản sao lưu là dữ liệu đã mã hóa, cần đúng mật khẩu chủ hiện tại mới đọc được. Cất nó vào nơi an toàn (USB, ổ đĩa riêng).</p>
+    <button class="btn" id="bkCopy">Sao chép bản sao lưu</button>
+    <p style="color:var(--mut);font-size:14px;margin:18px 0 6px">Khôi phục: dán bản sao lưu vào đây rồi bấm Nhập.</p>
+    <textarea class="bk" id="bkIn" placeholder='{"v":1,"items":[…]}'></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="bkImport">Nhập</button><button class="btn" id="seed">Thêm khung các hệ thống T&amp;T</button></div>
+    <div class="msg" id="moreMsg"></div>
+  </div>
+</dialog>
+
+<style>
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:#0d1628;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav.bot button{background:none;border:0;color:var(--mut);font-size:12px;display:grid;justify-items:center;gap:2px;min-height:48px}
+nav.bot button.on{color:var(--acc)}
+nav.bot svg{width:20px;height:20px}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#16223a;border:1px solid var(--line);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+<nav class="bot hide" id="nav">
+  <button class="on" id="nAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tất cả</button>
+  <button id="nWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg>Cần xử lý</button>
+  <button id="nMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Sao lưu</button>
+</nav>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ITER=310000,LOCK_MS=5*60*1000;
+const SB_URL='https://sbdgwfervhijmwldtsar.supabase.co',SB_KEY='sb_publishable_T00BX_VCDF5hzlcH3ywL0A_exENhjPZ';
+let sb=null,meta=null,key=null,items=[],filter='Tất cả',onlyWarn=false,cur=null,idle=null;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+
+async function derive(pw,salt,it=ITER){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));return {iv:b64(iv),ct:b64(ct)}}
+async function open_(d){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},key,unb64(d.ct));return JSON.parse(dec.decode(pt))}
+
+function strength(p){if(!p)return 0;let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;return Math.min(4,s)}
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function daysLeft(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today())/864e5)}
+function status(it){const dl=daysLeft(it.exp);if(dl!==null&&dl<0)return 'r';if(dl!==null&&dl<=30)return 'w';if(it.pass&&strength(it.pass)<2)return 'w';return ''}
+
+/* ---------- connect ---------- */
+async function boot(){
+  const hint=$('lockHint');
+  if(!window.supabase){hint.textContent='Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.';return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)afterAuth();else showAuth();
+}
+function showAuth(msg){
+  $('lockForm').classList.add('hide');$('authForm').classList.remove('hide');
+  $('lockHint').textContent='Đăng nhập bằng tài khoản quản trị.';$('aMsg').textContent=msg||'';$('aEmail').focus();
+}
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('aBtn').disabled=true;$('aMsg').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('aEmail').value.trim(),password:$('aPass').value});
+  $('aPass').value='';$('aBtn').disabled=false;
+  if(error){$('aMsg').textContent='Sai email hoặc mật khẩu.';return}
+  afterAuth();
+});
+async function afterAuth(){
+  const hint=$('lockHint');$('authForm').classList.add('hide');hint.textContent='Đang tải…';
+  const {data:ok,error:e1}=await sb.rpc('cong_is_admin');
+  if(e1||ok!==true){await sb.auth.signOut();showAuth('Tài khoản này không được phép dùng Kho tài khoản.');return}
+  const {data,error}=await sb.from('kho_meta').select('salt,iter,chk_iv,chk_ct').maybeSingle();
+  if(error){hint.textContent='Không tải được dữ liệu: '+error.message;return}
+  meta=data?{salt:data.salt,iter:data.iter,chk:{iv:data.chk_iv,ct:data.chk_ct}}:null;
+  $('lockForm').classList.remove('hide');$('mp2wrap').classList.toggle('hide',!!meta);
+  if(meta){hint.textContent='Nhập mật khẩu chủ để mở kho.';$('lockBtn').textContent='Mở khóa';$('mp1').autocomplete='current-password'}
+  else{hint.textContent='Lần đầu dùng: đặt một mật khẩu chủ (khác mật khẩu đăng nhập). Mất mật khẩu này thì không ai mở lại được kho, kể cả em, nên anh hãy ghi nhớ thật kỹ.';$('lockBtn').textContent='Tạo kho';$('mp1').autocomplete='new-password'}
+  $('mp1').focus();
+}
+async function load(){
+  const {data,error}=await sb.from('kho_items').select('id,iv,ct,updated_at');
+  if(error){toast('Lỗi tải dữ liệu: '+error.message);return}
+  const out=[];for(const d of data){try{out.push({id:d.id,...await open_(d)})}catch{}}
+  items=out;render();
+}
+async function put(id,o){const s=await seal(o);const {error}=await sb.from('kho_items').upsert({id,...s,updated_at:new Date(o.updated||Date.now()).toISOString()});if(error)throw error}
+
+$('lockForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('lockMsg'),p=$('mp1').value;m.textContent='';
+  if(!p){m.textContent='Chưa nhập mật khẩu chủ.';return}
+  $('lockBtn').disabled=true;m.textContent='Đang xử lý…';
+  try{
+    if(!meta){
+      if(p.length<10){m.textContent='Mật khẩu chủ nên dài ít nhất 10 ký tự.';return}
+      if(p!==$('mp2').value){m.textContent='Hai lần nhập không khớp.';return}
+      const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);
+      const chk=await seal({ok:'tt-vault'});
+      const {error}=await sb.from('kho_meta').insert({salt:b64(salt),iter:ITER,chk_iv:chk.iv,chk_ct:chk.ct});
+      if(error){key=null;m.textContent='Không tạo được kho: '+error.message;return}
+      meta={salt:b64(salt),iter:ITER,chk};
+    }else{
+      key=await derive(p,unb64(meta.salt),meta.iter);
+      try{await open_(meta.chk)}catch{key=null;m.textContent='Sai mật khẩu chủ.';return}
+    }
+    $('mp1').value='';$('mp2').value='';m.textContent='';unlock();
+  }finally{$('lockBtn').disabled=false}
+});
+
+function unlock(){
+  $('lock').classList.add('hide');$('app').classList.remove('hide');$('nav').classList.remove('hide');
+  load();bump();
+}
+function lockNow(){
+  key=null;items=[];
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  $('list').innerHTML='';$('app').classList.add('hide');$('nav').classList.add('hide');$('lock').classList.remove('hide');
+  $('mp2wrap').classList.add('hide');$('lockBtn').textContent='Mở khóa';$('lockHint').textContent='Đã khóa. Nhập mật khẩu chủ để mở lại.';$('mp1').focus();
+}
+function bump(){clearTimeout(idle);if(key)idle=setTimeout(lockNow,LOCK_MS)}
+['pointerdown','keydown'].forEach(x=>addEventListener(x,bump,true));
+$('lockNow').onclick=lockNow;
+$('outBtn').onclick=async()=>{lockNow();await sb.auth.signOut();showAuth()};
+
+/* ---------- render ---------- */
+function render(){
+  const dupMap={};items.forEach(i=>{if(i.pass)dupMap[i.pass]=(dupMap[i.pass]||0)+1});
+  $('sTotal').textContent=items.length;
+  $('sExp').textContent=items.filter(i=>{const d=daysLeft(i.exp);return d!==null&&d<=30}).length;
+  $('sWeak').textContent=items.filter(i=>i.pass&&strength(i.pass)<2).length;
+  $('sDup').textContent=items.filter(i=>i.pass&&dupMap[i.pass]>1).length;
+  const groups=[...new Set(items.map(i=>i.group||'Khác'))].sort((a,b)=>a.localeCompare(b,'vi'));
+  $('groupList').innerHTML=[...new Set(['Máy chủ','Web & ứng dụng','Tên miền & DNS','Email','Zalo & mạng xã hội','Nhà cung cấp',...groups])].map(g=>`<option value="${esc(g)}">`).join('');
+  if(filter!=='Tất cả'&&!groups.includes(filter))filter='Tất cả';
+  $('chips').innerHTML=['Tất cả',...groups].map(g=>`<button class="chip${g===filter?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase();
+  const shown=items.filter(i=>(filter==='Tất cả'||(i.group||'Khác')===filter)&&(!onlyWarn||status(i)||(i.pass&&dupMap[i.pass]>1))&&(!q||[i.name,i.url,i.user,i.note,i.group].join(' ').toLowerCase().includes(q)));
+  if(!items.length){$('list').innerHTML=`<div class="card empty" style="grid-column:1/-1">Kho đang trống.<br><button class="btn pri" id="e1">+ Thêm tài khoản đầu tiên</button> <button class="btn" id="e2">Thêm khung các hệ thống T&amp;T</button></div>`;$('e1').onclick=()=>openEdit();$('e2').onclick=seed;return}
+  if(!shown.length){$('list').innerHTML=`<div class="card empty" style="grid-column:1/-1">Không có tài khoản nào khớp.</div>`;return}
+  const byG={};shown.forEach(i=>(byG[i.group||'Khác']??=[]).push(i));
+  $('list').innerHTML=Object.keys(byG).sort((a,b)=>a.localeCompare(b,'vi')).map(g=>`<div class="card grp"><h3>${esc(g)}<em>${byG[g].length}</em></h3>${byG[g].sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(i=>{
+    const dl=daysLeft(i.exp),st=status(i),dup=i.pass&&dupMap[i.pass]>1;
+    const bits=[i.user||'chưa có tài khoản'];
+    if(dl!==null)bits.push(dl<0?'đã hết hạn':'hết hạn còn '+dl+' ngày');
+    if(i.pass&&strength(i.pass)<2)bits.push('mật khẩu yếu');if(dup)bits.push('trùng mật khẩu');if(!i.pass)bits.push('chưa có mật khẩu');
+    return `<div class="row"><i class="dot ${st||(dup?'w':'')}"></i><div class="info" data-v="${esc(i.id)}"><b>${esc(i.name)}</b><span>${esc(bits.join(' · '))}</span></div>
+    <button class="ic" data-cu="${esc(i.id)}" title="Sao chép tài khoản" aria-label="Sao chép tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button>
+    <button class="ic" data-cp="${esc(i.id)}" title="Sao chép mật khẩu" aria-label="Sao chép mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg></button></div>`}).join('')}</div>`).join('');
+}
+$('q').addEventListener('input',render);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){filter=b.dataset.g;render()}});
+async function copy(t,label){if(!t){toast('Chưa có '+label);return}try{await navigator.clipboard.writeText(t);toast('Đã sao chép '+label)}catch{toast('Trình duyệt chặn sao chép')}}
+$('list').addEventListener('click',e=>{
+  const g=k=>items.find(i=>i.id===e.target.closest('['+k+']')?.getAttribute(k));
+  if(e.target.closest('[data-cu]'))return copy(g('data-cu')?.user,'tài khoản');
+  if(e.target.closest('[data-cp]'))return copy(g('data-cp')?.pass,'mật khẩu');
+  const it=g('data-v');if(it)openView(it);
+});
+
+/* ---------- view ---------- */
+function openView(it){
+  cur=it;$('vName').textContent=it.name;
+  const row=(l,v,k)=>`<dt>${l}</dt><dd>${v}${k?`<button class="ic" data-k="${k}" aria-label="Sao chép"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}</dd>`;
+  const safeUrl=/^https?:\/\//i.test(it.url||'')?`<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a>`:esc(it.url||'—');
+  const dl=daysLeft(it.exp);
+  $('vBody').innerHTML=row('Nhóm',esc(it.group||'Khác'))+row('Link',safeUrl)+row('Tài khoản',`<code>${esc(it.user||'—')}</code>`,'u')+
+    row('Mật khẩu',`<code id="vPw">••••••••••</code><button class="btn" id="vShow">Hiện</button>`,'p')+
+    (it.exp?row('Hết hạn',esc(it.exp.split('-').reverse().join('/'))+(dl<0?' · đã hết hạn':' · còn '+dl+' ngày')):'')+
+    (it.note?row('Ghi chú',`<code style="white-space:pre-wrap">${esc(it.note)}</code>`):'');
+  $('vUpd').textContent=it.updated?'Sửa lần cuối '+new Date(it.updated).toLocaleString('vi-VN'):'';
+  $('view').showModal();
+}
+$('vBody').addEventListener('click',e=>{
+  if(e.target.id==='vShow'){const c=$('vPw'),s=e.target.textContent==='Hiện';c.textContent=s?(cur.pass||'—'):'••••••••••';e.target.textContent=s?'Ẩn':'Hiện';return}
+  const k=e.target.closest('[data-k]')?.dataset.k;if(k==='u')copy(cur.user,'tài khoản');if(k==='p')copy(cur.pass,'mật khẩu');
+});
+$('vEdit').onclick=()=>{$('view').close();openEdit(cur)};
+
+/* ---------- edit ---------- */
+const F=['Name','Group','Exp','Url','User','Pass','Note'];
+function openEdit(it){
+  cur=it||null;$('editTitle').textContent=it?'Sửa tài khoản':'Thêm tài khoản';$('delBtn').classList.toggle('hide',!it);
+  F.forEach(f=>$('f'+f).value=it?.[f.toLowerCase()]??'');
+  if(!it&&filter!=='Tất cả')$('fGroup').value=filter;
+  $('fPass').type='password';$('tgl').textContent='Hiện';meter();$('edit').showModal();$('fName').focus();
+}
+function meter(){const s=strength($('fPass').value),m=$('meter');m.style.width=(s*25)+'%';m.style.background=['var(--bad)','var(--bad)','var(--warn)','var(--ok)','var(--ok)'][s]}
+$('fPass').addEventListener('input',meter);
+$('tgl').onclick=()=>{const p=$('fPass');p.type=p.type==='password'?'text':'password';$('tgl').textContent=p.type==='password'?'Hiện':'Ẩn'};
+$('gen').onclick=()=>{const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+';const r=crypto.getRandomValues(new Uint32Array(18));$('fPass').value=[...r].map(n=>cs[n%cs.length]).join('');$('fPass').type='text';$('tgl').textContent='Ẩn';meter()};
+$('editForm').addEventListener('submit',async e=>{
+  e.preventDefault();const o={};F.forEach(f=>o[f.toLowerCase()]=$('f'+f).value.trim());if(!o.group)o.group='Khác';
+  if(!o.name)return;o.pass=$('fPass').value;o.updated=Date.now();
+  $('saveBtn').disabled=true;
+  try{await put(cur?.id||crypto.randomUUID(),o);$('edit').close();toast('Đã lưu');load()}
+  catch(err){toast('Không lưu được: '+(err.message||err))}finally{$('saveBtn').disabled=false}
+});
+let delArm=0;
+$('delBtn').onclick=async()=>{
+  if(Date.now()-delArm>3000){delArm=Date.now();$('delBtn').textContent='Bấm lần nữa để xóa';setTimeout(()=>$('delBtn').textContent='Xóa',3000);return}
+  try{const {error}=await sb.from('kho_items').delete().eq('id',cur.id);if(error)throw error;$('edit').close();toast('Đã xóa');load()}catch(err){toast('Không xóa được')}
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+$('addBtn').onclick=()=>openEdit();
+
+/* ---------- backup / seed ---------- */
+$('bkCopy').onclick=async()=>{
+  const {data,error}=await sb.from('kho_items').select('id,iv,ct,updated_at');if(error){toast('Lỗi: '+error.message);return}
+  const out={v:1,salt:meta.salt,iter:meta.iter,items:data};
+  copy(JSON.stringify(out),'bản sao lưu ('+data.length+' mục)');
+};
+$('bkImport').onclick=async()=>{
+  const m=$('moreMsg');m.textContent='';let data;
+  try{data=JSON.parse($('bkIn').value)}catch{m.textContent='Nội dung không đúng định dạng.';return}
+  if(data.salt!==meta.salt){m.textContent='Bản sao lưu này được mã hóa bằng mật khẩu chủ khác.';return}
+  let n=0;for(const it of data.items||[]){try{await open_(it);const {error}=await sb.from('kho_items').upsert({id:it.id,iv:it.iv,ct:it.ct,updated_at:it.updated_at||new Date().toISOString()});if(!error)n++}catch{}}
+  m.textContent='Đã nhập '+n+' mục.';$('bkIn').value='';load();
+};
+async function seed(){
+  const list=[['VPS1-Appwrite','Máy chủ',''],['VPS2-Meshdock','Máy chủ',''],['Giám sát','Web & ứng dụng','giamsat'],['Văn phòng','Web & ứng dụng','vanphong'],['Lái xe','Web & ứng dụng','laixe'],['Kiểm tra','Web & ứng dụng','check'],['Appwrite (api)','Web & ứng dụng','api'],['Xe tải','Web & ứng dụng','xetai'],['Xe container','Web & ứng dụng','xecont'],['Trang công ty','Web & ứng dụng','www'],['Meshdock (admin)','Web & ứng dụng','admin'],['TT Văn phòng','Web & ứng dụng','tt-vanphong'],['TT Hiện trường','Web & ứng dụng','tt-hientruong'],['TT Lái xe','Web & ứng dụng','tt-laixe'],['TT Kiểm tra','Web & ứng dụng','tt-check'],['Hàng & Xe (hoptac)','Web & ứng dụng','hoptac'],['Tên miền tiepvantt.com','Tên miền & DNS','']];
+  const have=new Set(items.map(i=>i.name));let n=0;
+  for(const [name,group,sub] of list){if(have.has(name))continue;const o={name,group,url:sub?`https://${sub}.tiepvantt.com`:'',user:'',pass:'',note:'',exp:'',updated:Date.now()};await put(crypto.randomUUID(),o);n++}
+  load();toast(n?'Đã thêm '+n+' hệ thống, anh điền tài khoản vào từng mục':'Các hệ thống đã có sẵn');
+}
+$('seed').onclick=seed;
+
+/* ---------- nav ---------- */
+const setNav=b=>['nAll','nWarn','nMore'].forEach(i=>$(i).classList.toggle('on',i===b));
+$('nAll').onclick=()=>{onlyWarn=false;setNav('nAll');render()};
+$('nWarn').onclick=()=>{onlyWarn=true;setNav('nWarn');render()};
+$('nMore').onclick=()=>{$('moreMsg').textContent='';$('more').showModal()};
+
+boot();
+}
+</script>
+</body>
+</html>
