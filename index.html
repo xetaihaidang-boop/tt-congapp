@@ -18,7 +18,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+#gate form{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:14px}
+#gate .lg{width:56px;height:56px;font-size:18px}
+#gate h1{margin:0;font-size:22px;font-weight:800}
+#gate p{margin:0;color:var(--mute);font-size:14px}
+#gate label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+#gate input{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+#gate button{height:48px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+#gate button:disabled{opacity:.6}
+#gErr{color:#ff8a8a;font-size:13px}#gErr:empty{display:none}
+body.locked #app{display:none}body:not(.locked) #gate{display:none}
+</style>
+<div id="gate"><form id="gForm">
+  <div class="lg"><span>T<i>&amp;</i>T</span></div>
+  <h1>Cổng ứng dụng T&amp;T</h1>
+  <p>Đăng nhập bằng tài khoản công ty để xem các ứng dụng.</p>
+  <label>Email<input id="gEmail" type="email" autocomplete="username" required></label>
+  <label>Mật khẩu<input id="gPass" type="password" autocomplete="current-password" required></label>
+  <div id="gErr"></div>
+  <button type="submit" id="gGo">Đăng nhập</button>
+</form></div>
+<div id="app">
 <style>
 header{padding:24px 0 14px;display:flex;align-items:center;gap:12px}
 .lg{width:46px;height:46px;border-radius:14px;background:#13245a;display:grid;place-items:center;white-space:nowrap;font-weight:800;font-size:15px;letter-spacing:-.03em;flex:none}
@@ -43,7 +66,7 @@ header{padding:24px 0 14px;display:flex;align-items:center;gap:12px}
   <header>
     <div class="lg"><span>T<i>&amp;</i>T</span></div>
     <div class="ttl"><h1>Cổng ứng dụng</h1><small id="sub">T&amp;T Logistics</small></div>
-    <button class="ib" id="loginBtn" type="button" aria-label="Đăng nhập quản trị" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    <button class="ib" id="loginBtn" type="button" aria-label="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
     <button class="ib" id="editBtn" type="button" aria-label="Sửa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     <button class="ib" id="addBtn" type="button" aria-label="Thêm app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
@@ -72,7 +95,7 @@ section h2{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mute)}
 .hint{font-size:13px;color:var(--gold);min-height:0;margin-top:8px}
 </style>
 <main class="wrap"><div class="hint" id="hint"></div><div id="list"></div>
-<p class="note"><span id="src">Đang tải…</span><br><button type="button" id="reset" hidden>Khôi phục danh sách gốc</button></p></main>
+<p class="note"><span id="src">Đang tải…</span></p></main>
 
 <style>
 dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(420px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.5)}
@@ -90,6 +113,7 @@ dialog input,dialog select{height:46px;border-radius:11px;border:1px solid var(-
 .err{color:#ff8a8a;font-size:13px}
 .err:empty{display:none}
 </style>
+</div>
 <dialog id="dlg">
   <form id="frm">
     <h2 id="dlgT">Thêm app</h2>
@@ -143,32 +167,12 @@ const ICONS={
   route:P+'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>',
   map:P+'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg>'
 };
-const DEFAULT=[
-  {name:'ERP Văn phòng',url:'https://tt-vanphong.tiepvantt.com',descr:'Hàng lẻ · xe tải · phê duyệt',grp:'dh',icon:'office'},
-  {name:'Xe Container',url:'https://xecont.tiepvantt.com',descr:'Quản lý xe container',grp:'dh',icon:'cont'},
-  {name:'Điều hành',url:'https://xecont.tiepvantt.com/dieuhanh',descr:'Điều xe trên điện thoại',grp:'dh',icon:'disp'},
-  {name:'Lái xe',url:'https://xecont.tiepvantt.com/laixe',descr:'Chuyến, chi phí của lái xe',grp:'dh',icon:'driver'},
-  {name:'OPS hiện trường',url:'https://xecont.tiepvantt.com/ops',descr:'Nhập chi phí hiện trường',grp:'dh',icon:'ops'},
-  {name:'Đường cấm',url:'https://duongcam.tiepvantt.com',descr:'Bản đồ đường cấm, dẫn đường',grp:'dh',icon:'ban'},
-  {name:'Hóa đơn vào',url:'https://hoadon.tiepvantt.com',descr:'Hóa đơn mua vào, dầu theo xe',grp:'tc',icon:'invoice'},
-  {name:'Văn phòng AI',url:'https://haiphonglogistics.tiepvantt.com/van-phong',descr:'Tổng quan số liệu',grp:'tc',icon:'ai'},
-  {name:'Meshdock',url:'https://admin.tiepvantt.com',descr:'Quản trị máy chủ',grp:'ht',icon:'server'},
-  {name:'Website mới',url:'https://haiphonglogistics.tiepvantt.com',descr:'haiphonglogistics',grp:'ht',icon:'globe'},
-  {name:'Website cũ',url:'https://www.tiepvantt.com',descr:'tiepvantt.com',grp:'ht',icon:'web'},
-  {name:'Trợ lý đầu tư',url:'https://taichinhdautu-vn.github.io',descr:'BĐS · chứng khoán · vàng',grp:'cn',icon:'chart'},
-  {name:'Báo giá nhanh',url:'https://claude.ai/artifact/9M1ggsRCoLZS6rs25tRfNL',descr:'Tra cứu báo giá',grp:'cl',icon:'quote'},
-  {name:'Tách tuyến',url:'https://claude.ai/artifact/X39QMuywdvyLmB5Kew7JTr',descr:'Tách điểm đi/đến',grp:'cl',icon:'route'},
-  {name:'Đường cấm (thử)',url:'https://claude.ai/artifact/HFhJ7uGa6ioBXZJ2bVPLz5',descr:'Bản thử trên Claude',grp:'cl',icon:'map'}
-];
-const LK='tt-cong-app-v2';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const initials=n=>{const w=n.replace(/[()]/g,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
 const safeUrl=u=>/^https?:\/\//i.test(u)?u:'#';
 const gc=g=>(GROUPS.find(x=>x.id===g)||GROUPS[0]).c;
-const loadLocal=()=>{try{const a=JSON.parse(localStorage.getItem(LK));return Array.isArray(a)?a:null}catch(e){return null}};
-const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(apps))}catch(e){}};
 let sb=null,online=false,admin=false,apps=[],editing=false,editIdx=-1,grp='all',delArm=false;
 
 function icon(a){return a.icon&&ICONS[a.icon]?ICONS[a.icon]:`<span class="lt">${esc(initials(a.name))}</span>`}
@@ -186,20 +190,33 @@ function draw(){
 }
 function chips(){$('chips').innerHTML=[{id:'all',name:'Tất cả'},...GROUPS].map(g=>`<button type="button" class="chip${grp===g.id?' on':''}" data-g="${g.id}">${esc(g.name.split(' ')[0]==='Công'?'Claude':g.name.split(' &')[0].replace(' vận tải',''))}</button>`).join('')}
 function ui(){
-  const canEdit=online?admin:true;
-  $('editBtn').hidden=!canEdit;$('addBtn').hidden=!canEdit;$('reset').hidden=online;$('loginBtn').hidden=!online;$('loginBtn').classList.toggle('on',admin);
+  const canEdit=admin;
+  $('editBtn').hidden=!canEdit;$('addBtn').hidden=!canEdit;$('loginBtn').classList.toggle('on',admin);
   if(!canEdit&&editing){editing=false;$('editBtn').classList.remove('on')}
   $('sub').textContent=`T&T Logistics · ${apps.length} ứng dụng`;
-  $('src').textContent=online?(admin?'Dữ liệu chung · đang đăng nhập quản trị':'Dữ liệu chung cho cả công ty'):'Bản ngoại tuyến · thay đổi chỉ lưu trên máy này';
+  $('src').textContent=admin?'Đang đăng nhập quyền quản trị':'Đang đăng nhập';
 }
 function render(){chips();ui();draw()}
 async function fetchApps(){const {data,error}=await sb.from('cong_apps').select('id,name,url,descr,grp,icon,sort').order('sort').order('created_at');if(error)throw error;return data}
 async function checkAdmin(){const {data:{session}}=await sb.auth.getSession();if(!session){admin=false;return}const {data,error}=await sb.rpc('cong_is_admin');admin=!error&&data===true}
-async function boot(){
-  apps=loadLocal()||DEFAULT.map(a=>({...a}));render();
-  try{if(!window.supabase)throw 0;sb=window.supabase.createClient(SB_URL,SB_KEY);apps=await fetchApps();online=true;await checkAdmin()}catch(e){online=false}
-  render();
+async function enter(){
+  try{apps=await fetchApps();await checkAdmin();document.body.classList.remove('locked');render()}
+  catch(e){document.body.classList.add('locked');$('gErr').textContent='Không tải được danh sách app: '+(e.message||'lỗi kết nối')}
 }
+async function boot(){
+  if(!window.supabase){$('gErr').textContent='Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.';$('gGo').disabled=true;return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY);online=true;
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)enter();
+}
+$('gForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;
+  $('gGo').disabled=true;$('gErr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('gEmail').value.trim(),password:$('gPass').value});
+  $('gPass').value='';$('gGo').disabled=false;
+  if(error){$('gErr').textContent='Sai email hoặc mật khẩu.';return}
+  enter();
+});
 function openDlg(k){
   editIdx=k;const a=k>=0?apps[k]:{name:'',url:'https://',descr:'',grp:grp==='all'?'dh':grp};
   $('dlgT').textContent=k>=0?'Sửa app':'Thêm app';
@@ -213,19 +230,18 @@ $('frm').addEventListener('submit',async e=>{
   const a={name:$('fName').value.trim(),url:$('fUrl').value.trim(),descr:$('fDesc').value.trim(),grp:$('fGroup').value};
   if(!a.name||!/^https?:\/\//i.test(a.url)){$('fErr').textContent='Cần tên và đường link bắt đầu bằng https://';return}
   try{
-    if(online){
+    {
       if(editIdx>=0){const {error}=await sb.from('cong_apps').update({...a,updated_at:new Date().toISOString()}).eq('id',apps[editIdx].id);if(error)throw error}
       else{const {error}=await sb.from('cong_apps').insert({...a,sort:apps.length+1});if(error)throw error}
       apps=await fetchApps();
-    }else{if(editIdx>=0)apps[editIdx]={...apps[editIdx],...a};else apps.push(a);saveLocal()}
+    }
     $('dlg').close();render();
   }catch(err){$('fErr').textContent='Không lưu được: '+(err.message||'lỗi kết nối')}
 });
 $('delBtn').addEventListener('click',async()=>{
   if(!delArm){delArm=true;$('delBtn').textContent='Bấm lần nữa để xóa';return}
   try{
-    if(online){const {error}=await sb.from('cong_apps').delete().eq('id',apps[editIdx].id);if(error)throw error;apps=await fetchApps()}
-    else{apps.splice(editIdx,1);saveLocal()}
+    const {error}=await sb.from('cong_apps').delete().eq('id',apps[editIdx].id);if(error)throw error;apps=await fetchApps();
     $('dlg').close();render();
   }catch(err){$('fErr').textContent='Không xóa được: '+(err.message||'lỗi kết nối')}
 });
@@ -235,7 +251,6 @@ $('editBtn').addEventListener('click',()=>{editing=!editing;$('editBtn').classLi
 $('list').addEventListener('click',e=>{const t=e.target.closest('.app');if(t&&editing){e.preventDefault();openDlg(+t.dataset.k)}});
 $('q').addEventListener('input',draw);
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;chips();draw()}});
-$('reset').addEventListener('click',e=>{const b=e.target;if(b.dataset.c){apps=DEFAULT.map(a=>({...a}));saveLocal();b.dataset.c='';b.textContent='Khôi phục danh sách gốc';render()}else{b.dataset.c=1;b.textContent='Bấm lần nữa để khôi phục'}});
 async function openLogin(){
   const {data:{session}}=await sb.auth.getSession();const inn=!!session;
   $('lgnT').textContent=inn?'Tài khoản quản trị':'Đăng nhập quản trị';
@@ -248,7 +263,7 @@ $('lgCancel').addEventListener('click',()=>$('lgn').close());
 $('lgnF').addEventListener('submit',async e=>{
   e.preventDefault();
   const {data:{session}}=await sb.auth.getSession();
-  if(session){await sb.auth.signOut();admin=false;$('lgn').close();render();return}
+  if(session){await sb.auth.signOut();admin=false;apps=[];$('lgn').close();document.body.classList.add('locked');$('list').innerHTML='';return}
   const {error}=await sb.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPass').value});
   $('lgPass').value='';
   if(error){$('lgErr').textContent='Sai email hoặc mật khẩu.';return}

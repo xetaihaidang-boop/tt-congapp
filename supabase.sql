@@ -1,6 +1,6 @@
 -- Cổng ứng dụng T&T: bảng danh sách app dùng chung
 -- Chạy trong Supabase > SQL Editor của project "xetaihaidang-boop's Project".
--- Ai cũng XEM được; chỉ email trong bảng cong_admins mới THÊM / SỬA / XÓA.
+-- Phải ĐĂNG NHẬP mới xem được; chỉ email trong bảng cong_admins mới THÊM / SỬA / XÓA.
 
 create table public.cong_admins(email text primary key);
 alter table public.cong_admins enable row level security;
@@ -14,7 +14,7 @@ language sql stable security definer set search_path = '' as $$
                 where lower(a.email) = lower(coalesce(auth.jwt()->>'email','')));
 $$;
 revoke all on function public.cong_is_admin() from public;
-grant execute on function public.cong_is_admin() to anon, authenticated;
+grant execute on function public.cong_is_admin() to authenticated;
 
 create table public.cong_apps(
   id uuid primary key default gen_random_uuid(),
@@ -28,7 +28,7 @@ create table public.cong_apps(
   updated_at timestamptz not null default now()
 );
 alter table public.cong_apps enable row level security;
-create policy "anyone reads"  on public.cong_apps for select to anon, authenticated using (true);
+create policy "logged-in reads" on public.cong_apps for select to authenticated using (true);
 create policy "admin inserts" on public.cong_apps for insert to authenticated with check (public.cong_is_admin());
 create policy "admin updates" on public.cong_apps for update to authenticated using (public.cong_is_admin()) with check (public.cong_is_admin());
 create policy "admin deletes" on public.cong_apps for delete to authenticated using (public.cong_is_admin());
