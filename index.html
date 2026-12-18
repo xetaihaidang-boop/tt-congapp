@@ -53,6 +53,14 @@ header{padding:24px 0 14px;display:flex;align-items:center;gap:12px}
 .ib svg{width:19px;height:19px}
 .ib.on{background:var(--acc);color:#fff}
 .ib[hidden]{display:none}
+.ib{position:relative}
+.ib .dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.ib .dot[hidden]{display:none}
+.ib.spin svg{animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast[hidden]{display:none}
+
 .sx{position:relative}
 .sx svg{position:absolute;z-index:1;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mute)}
 .sx input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 42px}
@@ -66,6 +74,7 @@ header{padding:24px 0 14px;display:flex;align-items:center;gap:12px}
   <header>
     <div class="lg"><span>T<i>&amp;</i>T</span></div>
     <div class="ttl"><h1>Cổng ứng dụng</h1><small id="sub">T&amp;T Logistics</small></div>
+    <button class="ib" id="updBtn" type="button" aria-label="Cập nhật mới" title="Cập nhật mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span class="dot" id="updDot" hidden></span></button>
     <button class="ib" id="loginBtn" type="button" aria-label="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
     <button class="ib" id="editBtn" type="button" aria-label="Sửa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     <button class="ib" id="addBtn" type="button" aria-label="Thêm app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -114,6 +123,7 @@ dialog input,dialog select{height:46px;border-radius:11px;border:1px solid var(-
 .err:empty{display:none}
 </style>
 </div>
+<div class="toast" id="toast" hidden></div>
 <dialog id="dlg">
   <form id="frm">
     <h2 id="dlgT">Thêm app</h2>
@@ -275,6 +285,30 @@ $('lgnF').addEventListener('submit',async e=>{
   if(!admin)$('hint').textContent='Tài khoản này chưa có quyền sửa danh sách.';
 });
 addEventListener('claude:export',e=>e.detail.setRows('#list',apps.map(a=>({'Tên':a.name,'Link':a.url,'Mô tả':a.descr,'Nhóm':(GROUPS.find(g=>g.id===a.grp)||{}).name}))));
+
+// ===== Cập nhật mới =====
+const VERSION='2026-12-18.3';
+let toastT;
+function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)}
+async function newVersion(){
+  try{const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const VERSION='([^']+)'/);return m&&m[1]!==VERSION?m[1]:null}catch(e){return null}
+}
+async function checkVersion(){const v=await newVersion();$('updDot').hidden=!v;return v}
+$('updBtn').addEventListener('click',async()=>{
+  const b=$('updBtn');b.classList.add('spin');
+  const v=await newVersion();
+  if(v){location.replace(location.pathname+'?v='+Date.now());return}
+  try{if(sb&&admin){apps=await fetchApps();render()}toast('Đã cập nhật · đang dùng bản mới nhất')}
+  catch(e){toast('Không cập nhật được, kiểm tra mạng')}
+  b.classList.remove('spin');$('updDot').hidden=true;
+});
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState!=='visible')return;
+  checkVersion();
+  if(sb&&admin&&!document.querySelector('dialog[open]')){try{apps=await fetchApps();render()}catch(e){}}
+});
+setInterval(checkVersion,5*60*1000);
+checkVersion();
 boot();
 }
 </script>
