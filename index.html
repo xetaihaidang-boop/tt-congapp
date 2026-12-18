@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cổng ứng dụng T&T</title>
+<meta name="claude:search" content="A clean launcher page that gathers a company's web apps as a grid of rounded app icons grouped by area, under a small company logo header with a search box and group filter. Each icon opens its app in a new tab; a signed-in admin can add, edit or remove apps. Looks like a calm dark-mode phone home screen or simple intranet app portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--card:#141c2e;--card2:#1a2338;--ink:#e8edf7;--mute:#8592ad;--line:#232d45;--acc:#4f8bff;--gold:#f5c04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:24px 0 14px;display:flex;align-items:center;gap:12px}
+.lg{width:46px;height:46px;border-radius:14px;background:#13245a;display:grid;place-items:center;white-space:nowrap;font-weight:800;font-size:15px;letter-spacing:-.03em;flex:none}
+.lg i{font-style:normal;color:var(--gold)}
+.ttl{flex:1}
+.ttl h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
+.ttl small{color:var(--mute);font-size:13px}
+.ib{width:42px;height:42px;border-radius:12px;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--mute)}
+.ib svg{width:19px;height:19px}
+.ib.on{background:var(--acc);color:#fff}
+.ib[hidden]{display:none}
+.sx{position:relative}
+.sx svg{position:absolute;z-index:1;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mute)}
+.sx input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 42px}
+.sx input::placeholder{color:var(--mute)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--card2);color:var(--ink)}
+</style>
+<div class="wrap">
+  <header>
+    <div class="lg">T<i>&amp;</i>T</div>
+    <div class="ttl"><h1>Cổng ứng dụng</h1><small id="sub">T&amp;T Logistics</small></div>
+    <button class="ib" id="loginBtn" type="button" aria-label="Đăng nhập quản trị" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    <button class="ib" id="editBtn" type="button" aria-label="Sửa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    <button class="ib" id="addBtn" type="button" aria-label="Thêm app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+  <div class="sx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm app…" aria-label="Tìm app"></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<style>
+main{padding:4px 0 30px}
+section{margin-top:22px}
+section h2{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:860px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.app{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:inherit;text-align:center}
+.ico{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;color:#fff;background:var(--c);transition:transform .12s}
+.ico svg{width:27px;height:27px}
+.ico .lt{font-weight:800;font-size:19px}
+.app:hover .ico{transform:translateY(-2px)}
+.app:active .ico{transform:scale(.94)}
+.app b{font-size:12px;font-weight:500;line-height:1.25;color:#cfd7e8;overflow-wrap:anywhere}
+.editing .ico{outline:2px dashed var(--mute);outline-offset:3px}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:34px}
+.note button{background:none;border:0;color:var(--acc);font-weight:600;cursor:pointer;font-size:12px;padding:4px}
+.hint{font-size:13px;color:var(--gold);min-height:0;margin-top:8px}
+</style>
+<main class="wrap"><div class="hint" id="hint"></div><div id="list"></div>
+<p class="note"><span id="src">Đang tải…</span><br><button type="button" id="reset" hidden>Khôi phục danh sách gốc</button></p></main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(420px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(2,5,14,.6)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:19px;font-weight:700}
+dialog p{margin:0;font-size:13px;color:var(--mute)}
+dialog label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+dialog input,dialog select{height:46px;border-radius:11px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.acts button{min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.acts .sp{flex:1}
+.acts .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts .del{color:#ff6b6b}
+.err{color:#ff8a8a;font-size:13px}
+.err:empty{display:none}
+</style>
+<dialog id="dlg">
+  <form id="frm">
+    <h2 id="dlgT">Thêm app</h2>
+    <label>Tên app<input id="fName" required maxlength="30"></label>
+    <label>Đường link<input id="fUrl" type="url" required placeholder="https://..."></label>
+    <label>Mô tả ngắn<input id="fDesc" maxlength="60"></label>
+    <label>Nhóm<select id="fGroup"></select></label>
+    <div class="err" id="fErr"></div>
+    <div class="acts"><button type="button" class="del" id="delBtn">Xóa</button><span class="sp"></span><button type="button" id="cancel">Hủy</button><button class="pri" type="submit">Lưu</button></div>
+  </form>
+</dialog>
+<dialog id="lgn">
+  <form id="lgnF">
+    <h2 id="lgnT">Đăng nhập quản trị</h2>
+    <p id="lgnP">Chỉ tài khoản quản trị mới thêm, sửa, xóa app được.</p>
+    <label id="lE">Email<input id="lgEmail" type="email" autocomplete="username"></label>
+    <label id="lP">Mật khẩu<input id="lgPass" type="password" autocomplete="current-password"></label>
+    <div class="err" id="lgErr"></div>
+    <div class="acts"><span class="sp"></span><button type="button" id="lgCancel">Đóng</button><button class="pri" type="submit" id="lgGo">Đăng nhập</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+// Cấu hình Supabase (khóa publishable là khóa công khai, đặt ở đây được)
+const SB_URL='https://sbdgwfervhijmwldtsar.supabase.co';
+const SB_KEY='sb_publishable_T00BX_VCDF5hzlcH3ywL0A_exENhjPZ';
+const GROUPS=[
+  {id:'dh',name:'Điều hành vận tải',c:'#3b6fe0'},
+  {id:'tc',name:'Kế toán & tài chính',c:'#1f9e74'},
+  {id:'ht',name:'Hệ thống & website',c:'#7356d6'},
+  {id:'cn',name:'Cá nhân',c:'#d9762b'},
+  {id:'cl',name:'Công cụ trên Claude',c:'#c9457f'}
+];
+const P='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+const ICONS={
+  office:P+'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3"/></svg>',
+  cont:P+'<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v10M10 7v10M14 7v10M18 7v10"/></svg>',
+  disp:P+'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/><path d="m10 9 2-2 2 2M12 7v6"/></svg>',
+  driver:P+'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.2 3.4 9.5M14.4 11.2l6.2-1.7"/></svg>',
+  ops:P+'<path d="M3 18h18M5 18v-3a7 7 0 0 1 14 0v3"/><path d="M12 8V5M9 8.5 8 6M15 8.5l1-2.5"/></svg>',
+  ban:P+'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>',
+  invoice:P+'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
+  ai:P+'<path d="M12 3l1.8 4.6L18 9.5l-4.2 1.9L12 16l-1.8-4.6L6 9.5l4.2-1.9Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>',
+  server:P+'<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>',
+  globe:P+'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  web:P+'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>',
+  chart:P+'<path d="M3 20h18"/><path d="m4 15 5-5 4 3 7-7"/><path d="M16 6h4v4"/></svg>',
+  quote:P+'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8"/></svg>',
+  route:P+'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>',
+  map:P+'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg>'
+};
+const DEFAULT=[
+  {name:'ERP Văn phòng',url:'https://new-vanphong.tiepvantt.com',descr:'Hàng lẻ · xe tải · phê duyệt',grp:'dh',icon:'office'},
+  {name:'Xe Container',url:'https://xecont.tiepvantt.com',descr:'Quản lý xe container',grp:'dh',icon:'cont'},
+  {name:'Điều hành',url:'https://xecont.tiepvantt.com/dieuhanh',descr:'Điều xe trên điện thoại',grp:'dh',icon:'disp'},
+  {name:'Lái xe',url:'https://xecont.tiepvantt.com/laixe',descr:'Chuyến, chi phí của lái xe',grp:'dh',icon:'driver'},
+  {name:'OPS hiện trường',url:'https://xecont.tiepvantt.com/ops',descr:'Nhập chi phí hiện trường',grp:'dh',icon:'ops'},
+  {name:'Đường cấm',url:'https://duongcam.tiepvantt.com',descr:'Bản đồ đường cấm, dẫn đường',grp:'dh',icon:'ban'},
+  {name:'Hóa đơn vào',url:'https://hoadon.tiepvantt.com',descr:'Hóa đơn mua vào, dầu theo xe',grp:'tc',icon:'invoice'},
+  {name:'Văn phòng AI',url:'https://haiphonglogistics.tiepvantt.com/van-phong',descr:'Tổng quan số liệu',grp:'tc',icon:'ai'},
+  {name:'Meshdock',url:'https://admin.tiepvantt.com',descr:'Quản trị máy chủ',grp:'ht',icon:'server'},
+  {name:'Website mới',url:'https://haiphonglogistics.tiepvantt.com',descr:'haiphonglogistics',grp:'ht',icon:'globe'},
+  {name:'Website cũ',url:'https://www.tiepvantt.com',descr:'tiepvantt.com',grp:'ht',icon:'web'},
+  {name:'Trợ lý đầu tư',url:'https://taichinhdautu-vn.github.io',descr:'BĐS · chứng khoán · vàng',grp:'cn',icon:'chart'},
+  {name:'Báo giá nhanh',url:'https://claude.ai/artifact/9M1ggsRCoLZS6rs25tRfNL',descr:'Tra cứu báo giá',grp:'cl',icon:'quote'},
+  {name:'Tách tuyến',url:'https://claude.ai/artifact/X39QMuywdvyLmB5Kew7JTr',descr:'Tách điểm đi/đến',grp:'cl',icon:'route'},
+  {name:'Đường cấm (thử)',url:'https://claude.ai/artifact/HFhJ7uGa6ioBXZJ2bVPLz5',descr:'Bản thử trên Claude',grp:'cl',icon:'map'}
+];
+const LK='tt-cong-app-v2';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+const initials=n=>{const w=n.replace(/[()]/g,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:'#';
+const gc=g=>(GROUPS.find(x=>x.id===g)||GROUPS[0]).c;
+const loadLocal=()=>{try{const a=JSON.parse(localStorage.getItem(LK));return Array.isArray(a)?a:null}catch(e){return null}};
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(apps))}catch(e){}};
+let sb=null,online=false,admin=false,apps=[],editing=false,editIdx=-1,grp='all',delArm=false;
+
+function icon(a){return a.icon&&ICONS[a.icon]?ICONS[a.icon]:`<span class="lt">${esc(initials(a.name))}</span>`}
+function draw(){
+  const q=norm($('q').value.trim());
+  const list=apps.map((a,k)=>({...a,k})).filter(a=>(grp==='all'||a.grp===grp)&&(!q||norm(a.name+' '+a.descr+' '+a.url).includes(q)));
+  let h='';
+  for(const g of GROUPS){
+    const l=list.filter(a=>a.grp===g.id);if(!l.length)continue;
+    h+=`<section><h2>${esc(g.name)}</h2><div class="grid">`+l.map(a=>`<a class="app" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener" data-k="${a.k}" title="${esc(a.descr)}"><div class="ico" style="--c:${gc(a.grp)}">${icon(a)}</div><b>${esc(a.name)}</b></a>`).join('')+`</div></section>`;
+  }
+  $('list').innerHTML=h||`<p class="empty">Không tìm thấy app nào.</p>`;
+  $('list').classList.toggle('editing',editing);
+  $('hint').textContent=editing?'Chạm vào app để sửa hoặc xóa.':'';
+}
+function chips(){$('chips').innerHTML=[{id:'all',name:'Tất cả'},...GROUPS].map(g=>`<button type="button" class="chip${grp===g.id?' on':''}" data-g="${g.id}">${esc(g.name.split(' ')[0]==='Công'?'Claude':g.name.split(' &')[0].replace(' vận tải',''))}</button>`).join('')}
+function ui(){
+  const canEdit=online?admin:true;
+  $('editBtn').hidden=!canEdit;$('addBtn').hidden=!canEdit;$('reset').hidden=online;$('loginBtn').hidden=!online;$('loginBtn').classList.toggle('on',admin);
+  if(!canEdit&&editing){editing=false;$('editBtn').classList.remove('on')}
+  $('sub').textContent=`T&T Logistics · ${apps.length} ứng dụng`;
+  $('src').textContent=online?(admin?'Dữ liệu chung · đang đăng nhập quản trị':'Dữ liệu chung cho cả công ty'):'Bản ngoại tuyến · thay đổi chỉ lưu trên máy này';
+}
+function render(){chips();ui();draw()}
+async function fetchApps(){const {data,error}=await sb.from('cong_apps').select('id,name,url,descr,grp,icon,sort').order('sort').order('created_at');if(error)throw error;return data}
+async function checkAdmin(){const {data:{session}}=await sb.auth.getSession();if(!session){admin=false;return}const {data,error}=await sb.rpc('cong_is_admin');admin=!error&&data===true}
+async function boot(){
+  apps=loadLocal()||DEFAULT.map(a=>({...a}));render();
+  try{if(!window.supabase)throw 0;sb=window.supabase.createClient(SB_URL,SB_KEY);apps=await fetchApps();online=true;await checkAdmin()}catch(e){online=false}
+  render();
+}
+function openDlg(k){
+  editIdx=k;const a=k>=0?apps[k]:{name:'',url:'https://',descr:'',grp:grp==='all'?'dh':grp};
+  $('dlgT').textContent=k>=0?'Sửa app':'Thêm app';
+  $('fName').value=a.name;$('fUrl').value=a.url;$('fDesc').value=a.descr||'';$('fGroup').value=a.grp;
+  $('delBtn').hidden=k<0;$('delBtn').textContent='Xóa';delArm=false;$('fErr').textContent='';
+  $('dlg').showModal();
+}
+$('fGroup').innerHTML=GROUPS.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const a={name:$('fName').value.trim(),url:$('fUrl').value.trim(),descr:$('fDesc').value.trim(),grp:$('fGroup').value};
+  if(!a.name||!/^https?:\/\//i.test(a.url)){$('fErr').textContent='Cần tên và đường link bắt đầu bằng https://';return}
+  try{
+    if(online){
+      if(editIdx>=0){const {error}=await sb.from('cong_apps').update({...a,updated_at:new Date().toISOString()}).eq('id',apps[editIdx].id);if(error)throw error}
+      else{const {error}=await sb.from('cong_apps').insert({...a,sort:apps.length+1});if(error)throw error}
+      apps=await fetchApps();
+    }else{if(editIdx>=0)apps[editIdx]={...apps[editIdx],...a};else apps.push(a);saveLocal()}
+    $('dlg').close();render();
+  }catch(err){$('fErr').textContent='Không lưu được: '+(err.message||'lỗi kết nối')}
+});
+$('delBtn').addEventListener('click',async()=>{
+  if(!delArm){delArm=true;$('delBtn').textContent='Bấm lần nữa để xóa';return}
+  try{
+    if(online){const {error}=await sb.from('cong_apps').delete().eq('id',apps[editIdx].id);if(error)throw error;apps=await fetchApps()}
+    else{apps.splice(editIdx,1);saveLocal()}
+    $('dlg').close();render();
+  }catch(err){$('fErr').textContent='Không xóa được: '+(err.message||'lỗi kết nối')}
+});
+$('cancel').addEventListener('click',()=>$('dlg').close());
+$('addBtn').addEventListener('click',()=>openDlg(-1));
+$('editBtn').addEventListener('click',()=>{editing=!editing;$('editBtn').classList.toggle('on',editing);draw()});
+$('list').addEventListener('click',e=>{const t=e.target.closest('.app');if(t&&editing){e.preventDefault();openDlg(+t.dataset.k)}});
+$('q').addEventListener('input',draw);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;chips();draw()}});
+$('reset').addEventListener('click',e=>{const b=e.target;if(b.dataset.c){apps=DEFAULT.map(a=>({...a}));saveLocal();b.dataset.c='';b.textContent='Khôi phục danh sách gốc';render()}else{b.dataset.c=1;b.textContent='Bấm lần nữa để khôi phục'}});
+async function openLogin(){
+  const {data:{session}}=await sb.auth.getSession();const inn=!!session;
+  $('lgnT').textContent=inn?'Tài khoản quản trị':'Đăng nhập quản trị';
+  $('lgnP').textContent=inn?`Đang đăng nhập: ${session.user.email}${admin?'':' (không có quyền sửa)'}`:'Chỉ tài khoản quản trị mới thêm, sửa, xóa app được.';
+  $('lE').hidden=inn;$('lP').hidden=inn;$('lgGo').textContent=inn?'Đăng xuất':'Đăng nhập';$('lgErr').textContent='';$('lgPass').value='';
+  $('lgn').showModal();
+}
+$('loginBtn').addEventListener('click',()=>{if(sb)openLogin()});
+$('lgCancel').addEventListener('click',()=>$('lgn').close());
+$('lgnF').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){await sb.auth.signOut();admin=false;$('lgn').close();render();return}
+  const {error}=await sb.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPass').value});
+  $('lgPass').value='';
+  if(error){$('lgErr').textContent='Sai email hoặc mật khẩu.';return}
+  await checkAdmin();$('lgn').close();render();
+  if(!admin)$('hint').textContent='Tài khoản này chưa có quyền sửa danh sách.';
+});
+addEventListener('claude:export',e=>e.detail.setRows('#list',apps.map(a=>({'Tên':a.name,'Link':a.url,'Mô tả':a.descr,'Nhóm':(GROUPS.find(g=>g.id===a.grp)||{}).name}))));
+boot();
+}
+</script>
+</body>
+</html>
