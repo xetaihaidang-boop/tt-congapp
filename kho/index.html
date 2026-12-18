@@ -155,8 +155,15 @@ textarea.bk{width:100%;min-height:160px;background:#0b1424;border:1px solid var(
 </dialog>
 
 <dialog id="more">
-  <div class="dh"><h3>Sao lưu &amp; cài đặt</h3><button type="button" class="xbtn" data-close aria-label="Đóng">✕</button></div>
+  <div class="dh"><h3>Nhập &amp; sao lưu</h3><button type="button" class="xbtn" data-close aria-label="Đóng">✕</button></div>
   <div class="db">
+    <h4 style="margin:0 0 6px">Dán từ Excel</h4>
+    <p style="margin-top:0;color:var(--mut);font-size:14px">Trong Excel, bôi đen các dòng (STT · Nội dung · Link · Tên người dùng · Mật khẩu), bấm Ctrl+C rồi dán vào ô dưới. Có thể bôi đen cả dòng tiêu đề.</p>
+    <textarea class="bk" id="xlIn" placeholder="Dán bảng từ Excel vào đây (Ctrl+V)"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="xlCheck">Xem trước</button><button class="btn pri hide" id="xlGo">Lưu vào kho</button><span id="xlMsg" style="font-size:13px;color:var(--mut)"></span></div>
+    <div id="xlPrev" style="margin:10px 0 18px;font-size:13px;color:var(--mut)"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:6px 0 16px">
+    <h4 style="margin:0 0 6px">Sao lưu</h4>
     <p style="margin-top:0;color:var(--mut);font-size:14px">Bản sao lưu là dữ liệu đã mã hóa, cần đúng mật khẩu chủ hiện tại mới đọc được. Cất nó vào nơi an toàn (USB, ổ đĩa riêng).</p>
     <button class="btn" id="bkCopy">Sao chép bản sao lưu</button>
     <p style="color:var(--mut);font-size:14px;margin:18px 0 6px">Khôi phục: dán bản sao lưu vào đây rồi bấm Nhập.</p>
@@ -177,7 +184,7 @@ nav.bot svg{width:20px;height:20px}
 <nav class="bot hide" id="nav">
   <button class="on" id="nAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tất cả</button>
   <button id="nWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg>Cần xử lý</button>
-  <button id="nMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Sao lưu</button>
+  <button id="nMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Nhập · Sao lưu</button>
 </nav>
 <div id="toast"></div>
 
@@ -289,11 +296,11 @@ function render(){
   $('sWeak').textContent=items.filter(i=>i.pass&&strength(i.pass)<2).length;
   $('sDup').textContent=items.filter(i=>i.pass&&dupMap[i.pass]>1).length;
   const groups=[...new Set(items.map(i=>i.group||'Khác'))].sort((a,b)=>a.localeCompare(b,'vi'));
-  $('groupList').innerHTML=[...new Set(['Máy chủ','Web & ứng dụng','Tên miền & DNS','Email','Zalo & mạng xã hội','Nhà cung cấp',...groups])].map(g=>`<option value="${esc(g)}">`).join('');
+  $('groupList').innerHTML=[...new Set(['Máy chủ','Web & ứng dụng','Tên miền & DNS','Email','Ngân hàng','Thuế & hóa đơn','Xe & thu phí','Zalo & mạng xã hội','Nhà cung cấp',...groups])].map(g=>`<option value="${esc(g)}">`).join('');
   if(filter!=='Tất cả'&&!groups.includes(filter))filter='Tất cả';
   $('chips').innerHTML=['Tất cả',...groups].map(g=>`<button class="chip${g===filter?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
-  const q=$('q').value.trim().toLowerCase();
-  const shown=items.filter(i=>(filter==='Tất cả'||(i.group||'Khác')===filter)&&(!onlyWarn||status(i)||(i.pass&&dupMap[i.pass]>1))&&(!q||[i.name,i.url,i.user,i.note,i.group].join(' ').toLowerCase().includes(q)));
+  const q=norm($('q').value.trim());
+  const shown=items.filter(i=>(filter==='Tất cả'||(i.group||'Khác')===filter)&&(!onlyWarn||status(i)||(i.pass&&dupMap[i.pass]>1))&&(!q||norm([i.name,i.url,i.user,i.note,i.group].join(' ')).includes(q)));
   if(!items.length){$('list').innerHTML=`<div class="card empty" style="grid-column:1/-1">Kho đang trống.<br><button class="btn pri" id="e1">+ Thêm tài khoản đầu tiên</button> <button class="btn" id="e2">Thêm khung các hệ thống T&amp;T</button></div>`;$('e1').onclick=()=>openEdit();$('e2').onclick=seed;return}
   if(!shown.length){$('list').innerHTML=`<div class="card empty" style="grid-column:1/-1">Không có tài khoản nào khớp.</div>`;return}
   const byG={};shown.forEach(i=>(byG[i.group||'Khác']??=[]).push(i));
@@ -382,6 +389,47 @@ async function seed(){
   load();toast(n?'Đã thêm '+n+' hệ thống, anh điền tài khoản vào từng mục':'Các hệ thống đã có sẵn');
 }
 $('seed').onclick=seed;
+
+
+/* ---------- paste from Excel ---------- */
+function guessGroup(n,u){const t=norm(n+' '+u);
+  if(/ngan hang|bank|vcb|vpbank|vietin|techcom|bidv|agri/.test(t))return 'Ngân hàng';
+  if(/thue|hoa don|invoice|gdt\.gov|dich vu cong|bhxh|chu ky so|esign|mintax|tncn/.test(t))return 'Thuế & hóa đơn';
+  if(/mail|gmail/.test(t))return 'Email';
+  if(/vetc|dinh vi|gps/.test(t))return 'Xe & thu phí';
+  if(/misa/.test(t))return 'Thuế & hóa đơn';
+  return 'Khác'}
+function norm(x){return String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
+function parseXl(txt){
+  const out=[];
+  for(const line of txt.split(/\r?\n/)){
+    let c=line.split('\t').map(x=>x.trim());
+    if(c.every(x=>!x))continue;
+    if(/^\d+$/.test(c[0])||c[0]==='')c=c.slice(1);
+    const [name,url,user,pass,...rest]=c;
+    if(!name||/^(noi dung|ten|stt)$/.test(norm(name)))continue;
+    let u=url||'';if(u&&!/^https?:\/\//i.test(u)){if(/^[\w-]+\.[\w.-]+/.test(u))u='https://'+u;}
+    const note=rest.filter(Boolean).join(' · ');
+    out.push({name,group:guessGroup(name,u),url:u,user:user||'',pass:pass||'',note,exp:''});
+  }
+  return out;
+}
+let xlRows=[];
+$('xlCheck').onclick=()=>{
+  xlRows=parseXl($('xlIn').value);const have=new Set(items.map(i=>norm(i.name)));
+  xlRows.forEach(r=>r.dup=have.has(norm(r.name)));
+  const n=xlRows.filter(r=>!r.dup).length;
+  $('xlMsg').textContent=xlRows.length?`Đọc được ${xlRows.length} dòng · sẽ thêm ${n} mục mới`+(xlRows.length-n?` · bỏ qua ${xlRows.length-n} mục trùng tên`:''):'Không đọc được dòng nào. Hãy copy trực tiếp từ Excel.';
+  $('xlGo').classList.toggle('hide',!n);
+  $('xlPrev').innerHTML=xlRows.map(r=>`<div style="padding:4px 0;border-top:1px solid var(--line)${r.dup?';opacity:.5':''}"><b style="color:var(--ink)">${esc(r.name)}</b> · ${esc(r.group)} · ${esc(r.user||'—')} · mật khẩu: ${r.pass?'có':'<span style="color:var(--warn)">trống</span>'}${r.dup?' · đã có':''}</div>`).join('');
+};
+$('xlGo').onclick=async()=>{
+  const rows=xlRows.filter(r=>!r.dup);$('xlGo').disabled=true;let n=0;
+  for(const r of rows){const {dup,...o}=r;o.updated=Date.now();try{await put(crypto.randomUUID(),o);n++}catch{}}
+  $('xlGo').disabled=false;$('xlGo').classList.add('hide');$('xlIn').value='';$('xlPrev').innerHTML='';xlRows=[];
+  $('xlMsg').textContent=`Đã lưu ${n}/${rows.length} mục vào kho.`;load();
+};
+$('xlIn').addEventListener('paste',()=>setTimeout(()=>$('xlCheck').click(),0));
 
 /* ---------- nav ---------- */
 const setNav=b=>['nAll','nWarn','nMore'].forEach(i=>$(i).classList.toggle('on',i===b));
