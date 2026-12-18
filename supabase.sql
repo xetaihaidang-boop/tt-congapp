@@ -34,7 +34,7 @@ create policy "admin updates" on public.cong_apps for update to authenticated us
 create policy "admin deletes" on public.cong_apps for delete to authenticated using (public.cong_is_admin());
 
 insert into public.cong_apps(name,url,descr,grp,icon,sort) values
-('ERP Văn phòng','https://new-vanphong.tiepvantt.com','Hàng lẻ · xe tải · phê duyệt','dh','office',1),
+('ERP Văn phòng','https://tt-vanphong.tiepvantt.com','Hàng lẻ · xe tải · phê duyệt','dh','office',1),
 ('Xe Container','https://xecont.tiepvantt.com','Quản lý xe container','dh','cont',2),
 ('Điều hành','https://xecont.tiepvantt.com/dieuhanh','Điều xe trên điện thoại','dh','disp',3),
 ('Lái xe','https://xecont.tiepvantt.com/laixe','Chuyến, chi phí của lái xe','dh','driver',4),
